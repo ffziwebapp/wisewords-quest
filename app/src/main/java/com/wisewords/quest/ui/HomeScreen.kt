@@ -67,7 +67,14 @@ fun TimerChip(started: Long, finished: Long, dark: Boolean = false) {
 }
 
 @Composable
-fun HomeScreen(state: AppState, onLearn: () -> Unit, onQuiz: () -> Unit, onParent: () -> Unit) {
+fun HomeScreen(
+    state: AppState,
+    onLearn: () -> Unit,
+    onQuiz: () -> Unit,
+    onParent: () -> Unit,
+    onTheory: (Int) -> Unit,
+    onTheoryAll: () -> Unit,
+) {
     val repo = state.repo
     val v = state.version
     val today = state.today
@@ -173,9 +180,12 @@ fun HomeScreen(state: AppState, onLearn: () -> Unit, onQuiz: () -> Unit, onParen
         }
 
         VSpace(14)
+        TheoryHomeCard(state, onOpen = onTheory, onAll = onTheoryAll)
+
+        VSpace(14)
         val tip = when {
             data.finished > 0 -> "Kerja bagus! Sudah bantu orang tua hari ini? Catat di tab Kegiatan supaya dapat poin tambahan."
-            data.day <= Curriculum.PHASE1_END -> "Fokus hari ini: Grammar #${Curriculum.currentRule(data.day)} – ${Content.rule(Curriculum.currentRule(data.day)).title}. Baca ringkasannya di tab Materi!"
+            data.day <= Curriculum.PHASE1_END -> "Fokus hari ini: Grammar #${Curriculum.currentRule(data.day)} – ${Content.rule(Curriculum.currentRule(data.day)).title}. Baca teorinya dulu di kartu hijau di atas!"
             data.day <= Curriculum.PHASE2_END -> "Fase pengulangan: aku memilihkan soal dari aturan yang masih lemah. Semangat!"
             else -> "Fase tryout! Soal campuran dari semua aturan. Tunjukkan kemampuan terbaikmu!"
         }
@@ -189,6 +199,7 @@ fun HomeScreen(state: AppState, onLearn: () -> Unit, onQuiz: () -> Unit, onParen
             PointRow("🧠", "Kata lulus tes hafalan", "+${Points.VOCAB_PASS}")
             PointRow("🎯", "Misi harian tuntas", "+${Points.DAILY_BONUS}")
             PointRow("🔥", "Streak 7 hari berturut-turut", "+${Points.STREAK7_BONUS}")
+            PointRow("🎓", "Lulus cek pemahaman teori (sekali per aturan)", "+${Points.THEORY_PASS}")
             PointRow("🧹", "Kegiatan rumah (diverifikasi ortu, maks 5/hari)", "+${Points.ACTIVITY}")
             VSpace(6)
             Text("1 poin = Rp100 • Maksimal 1.000 poin (Rp100.000) per bulan", fontSize = 12.sp, color = WW.Muted)

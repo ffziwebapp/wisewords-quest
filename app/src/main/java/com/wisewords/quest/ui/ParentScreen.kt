@@ -125,6 +125,12 @@ private fun ParentContent(state: AppState) {
             StatTile("🗓", "${d.weekDone}/7", "misi minggu ini", Modifier.weight(1f))
             StatTile("⏱", formatDuration(d.weekSec), "belajar 7 hari", Modifier.weight(1f))
         }
+        VSpace(8)
+        RowSpaced {
+            StatTile("🎓", "${repo.theoryPassed().size}/23", "teori lulus", Modifier.weight(1f))
+            StatTile("📖", "${repo.theoryRead().size}/23", "teori dibaca", Modifier.weight(1f))
+            StatTile("🧹", "${d.pending.size}", "kegiatan menunggu", Modifier.weight(1f))
+        }
 
         VSpace(12)
         SectionTitle("Verifikasi kegiatan (${d.pending.size})")

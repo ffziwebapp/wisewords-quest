@@ -57,6 +57,8 @@ fun DashboardScreen(state: AppState) {
             doneDays = sessions.filter { it.finished > 0 }.map { it.day }.toSet(),
             firstTryRate = if (answers.isEmpty()) 0f else answers.count { it.firstTry } / answers.size.toFloat(),
             answered = answers.size,
+            theoryRead = repo.theoryRead().size,
+            theoryPassed = repo.theoryPassed().size,
         )
     }
     val start = LocalDate.ofEpochDay(repo.startDay)
@@ -106,6 +108,13 @@ fun DashboardScreen(state: AppState) {
             StatTile("📗", "${d.vocabLearned}/${Content.vocab.size}", "kata dipelajari", Modifier.weight(1f))
             StatTile("⭐", "${d.vocabMastered}", "kata hafal", Modifier.weight(1f))
             StatTile("✅", "${(d.firstTryRate * 100).toInt()}%", "benar 1x coba", Modifier.weight(1f))
+        }
+
+        VSpace(10)
+        RowSpaced {
+            StatTile("🎓", "${d.theoryPassed}/23", "teori lulus", Modifier.weight(1f))
+            StatTile("📖", "${d.theoryRead}/23", "teori dibaca", Modifier.weight(1f))
+            StatTile("📝", "${d.answered}", "soal dijawab", Modifier.weight(1f))
         }
 
         VSpace(14)
@@ -262,4 +271,6 @@ private data class DashData(
     val doneDays: Set<Long>,
     val firstTryRate: Float,
     val answered: Int,
+    val theoryRead: Int,
+    val theoryPassed: Int,
 )

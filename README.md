@@ -23,6 +23,7 @@ Soal kosakata dibuat otomatis dalam 3 tipe (arti kata, definisi, dan isian kalim
 | 6 | Poin bulanan (maks Rp100.000) | Lihat rumus di bawah. Penukaran disetujui orang tua di Mode Orang Tua. |
 | 7 | Laporan kegiatan harian | Tab **Kegiatan** berisi pilihan cuci piring, buang sampah, sapu rumah/kamar, menjemur pakaian, main musik, dan lainnya. Ada kolom **jam mulai dan jam selesai** serta catatan. |
 | 8 | Nama aplikasi | **WiseWords Quest** |
+| 9 | Teori grammar | Kartu **"Teori Grammar Hari Ini"** di Beranda membuka teori lengkap tiap aturan: pengantar, teori langkah demi langkah, tabel rumus, kapan dipakai, kata penanda, perbandingan dengan bahasa Indonesia, kesalahan umum (✗ → ✓), 8 contoh bersuara beserta terjemahan, dan 3 soal cek pemahaman. Teori terbuka sesuai jadwal (1 aturan setiap 6 hari). |
 
 ### Rumus konversi poin
 - **1 poin = Rp100**. Maksimal **1.000 poin per bulan, setara Rp100.000**. Poin yang melewati batas tidak dihitung.
@@ -30,6 +31,7 @@ Soal kosakata dibuat otomatis dalam 3 tipe (arti kata, definisi, dan isian kalim
 - Kata lulus tes hafalan: **+2 per kata**.
 - Misi harian tuntas: **+5**. *Streak* setiap kelipatan 7 hari: **+20**.
 - Kegiatan rumah yang disetujui orang tua: **+2**, maksimal 5 kegiatan per hari.
+- Lulus cek pemahaman teori grammar (3 soal benar semua): **+2**, sekali per aturan.
 - Belajar penuh dalam sehari memberi 30 poin. Selama 30 hari terkumpul sekitar 900 poin. Bonus *streak* dan kegiatan rumah bisa melengkapinya sampai 1.000 poin.
 
 ### Mode Orang Tua (PIN 4 angka)
@@ -40,7 +42,7 @@ Mode ini berisi ringkasan progres anak, verifikasi kegiatan (setujui atau tolak)
 ## Arsitektur
 - **Kotlin + Jetpack Compose (Material 3)**, satu modul, minSdk 26 (Android 8.0), targetSdk 35.
 - Data disimpan offline di **SQLite** (`SQLiteOpenHelper`, tanpa library tambahan) dan SharedPreferences.
-- Konten disimpan di `app/src/main/assets/vocab.json` dan `grammar.json`.
+- Konten disimpan di `app/src/main/assets/vocab.json`, `grammar.json`, dan `theory.json` (teori lengkap + 69 soal cek pemahaman).
 - Pengingat memakai `AlarmManager.setWindow`, sehingga tidak butuh izin alarm tepat. `BootReceiver` menjadwalkan ulang setelah HP dinyalakan ulang.
 
 ```

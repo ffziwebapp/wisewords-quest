@@ -123,7 +123,7 @@ fun RewardsScreen(state: AppState) {
             VSpace(6)
             Text(
                 "Belajar penuh 1 hari = 15 (soal) + 10 (kata) + 5 (bonus) = 30 poin. " +
-                    "30 hari × 30 = 900 poin + bonus streak & kegiatan rumah → bisa mencapai 1.000 poin.",
+                    "30 hari × 30 = 900 poin + bonus streak, lulus teori (+${Points.THEORY_PASS}/aturan) & kegiatan rumah → bisa mencapai 1.000 poin.",
                 fontSize = 13.sp, color = WW.Muted
             )
         }

@@ -89,6 +89,7 @@ object Points {
     const val STREAK7_BONUS = 20
     const val ACTIVITY = 2
     const val ACTIVITY_MAX_PER_DAY = 5
+    const val THEORY_PASS = 2 // sekali per aturan, setelah lulus cek pemahaman
 }
 
 class Repo(ctx: Context) {
@@ -200,6 +201,26 @@ class Repo(ctx: Context) {
     fun addPaid(day: Long, key: String) {
         val cur = paidKeys(day).toMutableSet(); cur.add(key)
         prefs.edit().putStringSet("paid_$day", cur).apply()
+    }
+
+    // ---------- Teori grammar ----------
+    fun theoryRead(): Set<Int> =
+        (prefs.getStringSet("theory_read", emptySet()) ?: emptySet()).map { it.toInt() }.toSet()
+
+    fun theoryPassed(): Set<Int> =
+        (prefs.getStringSet("theory_passed", emptySet()) ?: emptySet()).map { it.toInt() }.toSet()
+
+    fun markTheoryRead(id: Int) {
+        val cur = theoryRead().map { it.toString() }.toMutableSet(); cur.add(id.toString())
+        prefs.edit().putStringSet("theory_read", cur).apply()
+    }
+
+    /** Lulus cek pemahaman: +2 poin hanya untuk kelulusan pertama tiap aturan. Mengembalikan poin yang masuk. */
+    fun passTheory(id: Int, title: String): Int {
+        if (id in theoryPassed()) return 0
+        val cur = theoryPassed().map { it.toString() }.toMutableSet(); cur.add(id.toString())
+        prefs.edit().putStringSet("theory_passed", cur).apply()
+        return addPoints(Points.THEORY_PASS, "Lulus teori #$id $title")
     }
 
     // ---------- Jawaban ----------

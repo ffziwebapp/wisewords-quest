@@ -39,6 +39,11 @@ object Curriculum {
 
     fun currentRule(day: Int): Int = ((day - 1) / DAYS_PER_RULE + 1).coerceIn(1, 23)
 
+    /** Teori terbuka sesuai jadwal: aturan ke-n terbuka pada hari ke-((n-1)*6+1). */
+    fun theoryUnlockedUpTo(day: Int): Int = if (day > PHASE1_END) 23 else currentRule(day)
+
+    fun theoryUnlockDay(id: Int): Int = (id - 1) * DAYS_PER_RULE + 1
+
     /** Akurasi percobaan pertama per aturan (0..1), null jika belum pernah dikerjakan. */
     fun ruleAccuracy(answers: List<AnswerRow>): Map<Int, Float> =
         answers.filter { it.rule > 0 }.groupBy { it.rule }

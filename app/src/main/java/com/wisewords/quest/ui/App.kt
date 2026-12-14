@@ -52,6 +52,8 @@ sealed class Screen {
     data class Complete(val bonus: Int, val streak: Int) : Screen()
     data object Parent : Screen()
     data class Rule(val id: Int) : Screen()
+    data object TheoryHub : Screen()
+    data class TheoryDetail(val id: Int, val fromHub: Boolean) : Screen()
 }
 
 enum class MainTab(val label: String, val emoji: String) {
@@ -81,7 +83,8 @@ fun App(repo: Repo, speak: (String) -> Unit) {
     }
 
     BackHandler(enabled = screen != Screen.Main && screen != Screen.Onboard) {
-        screen = Screen.Main
+        val cur = screen
+        screen = if (cur is Screen.TheoryDetail && cur.fromHub) Screen.TheoryHub else Screen.Main
         state.changed()
     }
     BackHandler(enabled = screen == Screen.Main && tab != MainTab.Home) { tab = MainTab.Home }
@@ -109,6 +112,15 @@ fun App(repo: Repo, speak: (String) -> Unit) {
         }
         Screen.Parent -> ParentScreen(state) { state.changed(); screen = Screen.Main }
         is Screen.Rule -> RuleDetailScreen(s.id, speak) { screen = Screen.Main }
+        Screen.TheoryHub -> TheoryHubScreen(
+            state,
+            onOpen = { screen = Screen.TheoryDetail(it, fromHub = true) },
+            onBack = { state.changed(); screen = Screen.Main },
+        )
+        is Screen.TheoryDetail -> TheoryDetailScreen(state, s.id, speak) {
+            state.changed()
+            screen = if (s.fromHub) Screen.TheoryHub else Screen.Main
+        }
         Screen.Main -> Scaffold(
             containerColor = WW.Bg,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -133,6 +145,8 @@ fun App(repo: Repo, speak: (String) -> Unit) {
                         onLearn = { screen = Screen.Learn },
                         onQuiz = { screen = Screen.Quiz },
                         onParent = { screen = Screen.Parent },
+                        onTheory = { screen = Screen.TheoryDetail(it, fromHub = false) },
+                        onTheoryAll = { screen = Screen.TheoryHub },
                     )
                     MainTab.Library -> LibraryScreen(state, speak) { screen = Screen.Rule(it) }
                     MainTab.Dashboard -> DashboardScreen(state)

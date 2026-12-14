@@ -34,6 +34,25 @@ data class GrammarRule(
     val questions: List<GrammarQuestion>,
 )
 
+data class TheoryStep(val title: String, val text: String)
+data class TheoryMistake(val wrong: String, val right: String, val why: String)
+data class TheoryExample(val en: String, val id: String)
+
+/** Teori lengkap satu aturan grammar (menu Teori Grammar). */
+data class Theory(
+    val id: Int,
+    val intro: String,
+    val steps: List<TheoryStep>,
+    /** baris pertama = judul kolom */
+    val table: List<List<String>>,
+    val uses: List<String>,
+    val signal: String,
+    val compare: String,
+    val mistakes: List<TheoryMistake>,
+    val examples: List<TheoryExample>,
+    val check: List<GrammarQuestion>,
+)
+
 /** Soal siap tampil (opsi sudah diacak). */
 data class Question(
     val key: String,
@@ -50,6 +69,8 @@ object Content {
     lateinit var vocab: List<Vocab>
         private set
     lateinit var rules: List<GrammarRule>
+        private set
+    lateinit var theories: List<Theory>
         private set
     private var loaded = false
 
@@ -82,8 +103,46 @@ object Content {
                 },
             )
         }
+        val t = JSONArray(ctx.assets.open("theory.json").bufferedReader().use { it.readText() })
+        theories = (0 until t.length()).map { i ->
+            val o = t.getJSONObject(i)
+            fun arr(name: String) = o.getJSONArray(name)
+            val steps = arr("steps")
+            val table = arr("table")
+            val uses = arr("uses")
+            val mistakes = arr("mistakes")
+            val examples = arr("examples")
+            val check = arr("check")
+            Theory(
+                id = o.getInt("id"),
+                intro = o.getString("intro"),
+                steps = (0 until steps.length()).map { j ->
+                    val x = steps.getJSONObject(j); TheoryStep(x.getString("title"), x.getString("text"))
+                },
+                table = (0 until table.length()).map { j ->
+                    val row = table.getJSONArray(j); (0 until row.length()).map { k -> row.getString(k) }
+                },
+                uses = (0 until uses.length()).map { j -> uses.getString(j) },
+                signal = o.getString("signal"),
+                compare = o.getString("compare"),
+                mistakes = (0 until mistakes.length()).map { j ->
+                    val x = mistakes.getJSONObject(j)
+                    TheoryMistake(x.getString("wrong"), x.getString("right"), x.getString("why"))
+                },
+                examples = (0 until examples.length()).map { j ->
+                    val x = examples.getJSONObject(j); TheoryExample(x.getString("en"), x.getString("id"))
+                },
+                check = (0 until check.length()).map { j ->
+                    val x = check.getJSONObject(j)
+                    val opts = x.getJSONArray("options")
+                    GrammarQuestion(x.getString("q"), (0 until opts.length()).map { k -> opts.getString(k) }, x.getString("explain"))
+                },
+            )
+        }
         loaded = true
     }
+
+    fun theory(id: Int): Theory = theories.first { it.id == id }
 
     fun rule(id: Int): GrammarRule = rules.first { it.id == id }
 
