@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.WiseWords" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#4F46E5</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>
